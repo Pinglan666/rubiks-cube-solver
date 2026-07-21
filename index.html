@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>魔方助手</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Phase: IDLE (首页 + 3D预览) ===== -->
+  <div id="phase-idle" class="phase active">
+    <div id="cube3d-container"></div>
+    <div class="idle-info">
+      <h1>魔方助手</h1>
+      <p>扫描魔方 → 自动求解 → AR引导复原</p>
+      <button id="btn-start-scan" class="btn-primary">开始扫描</button>
+      <div id="solver-status" class="solver-status">正在初始化求解器...</div>
+    </div>
+  </div>
+
+  <!-- ===== Phase: SCAN (扫描5面) ===== -->
+  <div id="phase-scan" class="phase">
+    <video id="camera-video" autoplay playsinline muted></video>
+    <canvas id="scan-canvas"></canvas>
+    <div class="scan-ui">
+      <div class="scan-instruction" id="scan-instruction">
+        将 <span class="face-name" id="scan-face-name">前面(F)</span> 朝向摄像头
+      </div>
+      <div class="scan-dots" id="scan-dots">
+        <div class="scan-dot current" data-index="0"></div>
+        <div class="scan-dot" data-index="1"></div>
+        <div class="scan-dot" data-index="2"></div>
+        <div class="scan-dot" data-index="3"></div>
+        <div class="scan-dot" data-index="4"></div>
+      </div>
+      <div class="scan-progress" id="scan-progress">第 1 面 / 共 5 面</div>
+      <div class="scan-preview" id="scan-preview"></div>
+      <div class="scan-buttons">
+        <button id="btn-scan-back" class="btn-secondary">返回</button>
+        <button id="btn-capture" class="btn-capture">捕获此面</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== Phase: VERIFY (确认B面) ===== -->
+  <div id="phase-verify" class="phase">
+    <div class="verify-container">
+      <h2>请确认第6面（B面）</h2>
+      <p>系统根据5面扫描结果推算了背面颜色，请核对：</p>
+      <div class="verify-cube-preview" id="verify-cube-preview"></div>
+      <div class="verify-bface-grid" id="verify-bface-grid"></div>
+      <div class="verify-buttons">
+        <button id="btn-verify-back" class="btn-secondary">重新扫描</button>
+        <button id="btn-verify-confirm" class="btn-primary">确认，开始求解</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Phase: SOLVE (计算中) ===== -->
+  <div id="phase-solve" class="phase">
+    <div class="solving-message">
+      <div class="spinner"></div>
+      <p>正在计算复原方案...</p>
+    </div>
+  </div>
+
+  <!-- ===== Phase: GUIDE (AR引导复原) ===== -->
+  <div id="phase-guide" class="phase">
+    <video id="guide-video" autoplay playsinline muted></video>
+    <canvas id="guide-canvas"></canvas>
+    <div class="guide-top">
+      <div class="guide-step">
+        步骤 <span class="current" id="guide-step-current">1</span> / <span id="guide-step-total">0</span>
+      </div>
+    </div>
+    <div class="guide-move-display">
+      <div class="guide-move-notation" id="guide-notation">R</div>
+      <div class="guide-move-desc" id="guide-desc">右面 顺时针 90°</div>
+    </div>
+    <div class="guide-bottom">
+      <div class="guide-progress-bar">
+        <div class="guide-progress-fill" id="guide-progress-fill"></div>
+      </div>
+      <div class="guide-buttons">
+        <button id="btn-prev" class="btn-nav" disabled>上一步</button>
+        <button id="btn-next" class="btn-next">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Phase: DONE (完成) ===== -->
+  <div id="phase-done" class="phase">
+    <div class="done-message">
+      <h1>🎉 复原完成！</h1>
+      <p>恭喜你成功复原了魔方！</p>
+      <button id="btn-restart" class="btn-primary">再来一次</button>
+    </div>
+  </div>
+
+  <!-- ===== Error Toast ===== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== 脚本加载 ===== -->
+  <!-- cubejs: 普通script标签，立即执行，暴露 window.Cube -->
+  <script src="libs/cube.js"></script>
+  <script src="libs/solve.js"></script>
+
+  <!-- Three.js: importmap + ES Module -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- 应用代码: ES Module -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

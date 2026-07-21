@@ -54,10 +54,15 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initApp() {
-  // 1. 初始化3D魔方预览
+  // 1. 初始化3D魔方预览（WebGL不可用时优雅降级）
   const container = $('cube3d-container');
   if (container) {
-    initCube3D(container);
+    try {
+      initCube3D(container);
+    } catch (err) {
+      console.warn('3D预览不可用（WebGL未支持），跳过3D功能:', err.message);
+      container.innerHTML = '<div style="color:#999;text-align:center;padding:40px;font-size:0.9rem;">3D预览不可用<br>不影响扫描和求解功能</div>';
+    }
   }
 
   // 2. 异步初始化求解器
@@ -134,7 +139,7 @@ function exitPhase(phase) {
 async function enterPhase(phase) {
   switch (phase) {
     case 'idle':
-      resetCube();
+      try { resetCube(); } catch(e) {}
       break;
 
     case 'scan':
@@ -234,7 +239,7 @@ function handleCapture() {
   scannedColors[faceInfo.name] = result.colors;
 
   // 更新3D预览
-  setFaceColors(faceInfo.name, result.colors);
+  try { setFaceColors(faceInfo.name, result.colors); } catch(e) {}
 
   setTimeout(() => {
     scanIndex++;
@@ -289,7 +294,7 @@ async function handleVerify() {
       }
       return FACE_TO_COLOR[letter] || 'unknown';
     });
-    setFaceColors('B', bFaceColors);
+    try { setFaceColors('B', bFaceColors); } catch(e) {}
 
     // 4. 显示B面颜色网格供用户确认
     const gridEl = $('verify-bface-grid');
@@ -401,7 +406,7 @@ function updateGuideUI() {
   }
 
   // 3D动画演示
-  rotateFace(moveData.notation, () => {});
+  try { rotateFace(moveData.notation, () => {}); } catch(e) {}
 }
 
 // ===== 工具函数 =====
@@ -419,5 +424,5 @@ function resetApp() {
   solveResult = [];
   guideStepIndex = 0;
   deducedFacelet = null;
-  resetCube();
+  try { resetCube(); } catch(e) {}
 }
